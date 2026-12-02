@@ -7,14 +7,6 @@
   const fenButton = document.querySelector('#fen-button');
   const soulNote = document.querySelector('#soul-note');
 
-  document.documentElement.lang = 'hu';
-  document.querySelectorAll('[data-hu]').forEach((element) => {
-    element.textContent = element.dataset.hu;
-  });
-  document.querySelectorAll('[data-alt-hu]').forEach((image) => {
-    image.alt = image.dataset.altHu;
-  });
-
   if (year) year.textContent = new Date().getFullYear();
 
   if (menuButton && mobileMenu) {

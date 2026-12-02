@@ -59,11 +59,9 @@ img, svg { max-width: 100%; display: block; }
 .desktop-nav { display: flex; align-items: center; gap: 1.5rem; font-family: var(--mono); font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; }
 .desktop-nav a { text-decoration: none; border-bottom: 1px solid transparent; }
 .desktop-nav a:hover, .desktop-nav a:focus-visible { border-color: var(--accent); }
-.language-toggle, .menu-toggle, .notation-button, #fen-button {
+.menu-toggle, .notation-button, #fen-button {
   border: 0; background: none; color: inherit; cursor: pointer;
 }
-.language-toggle { padding: .25rem 0; font-family: var(--mono); font-size: .67rem; }
-.language-toggle b { color: var(--accent); }
 .menu-toggle { display: none; width: 38px; height: 38px; padding: 8px; }
 .menu-toggle span { display: block; height: 1px; background: var(--ink); margin: 7px 0; transition: .2s ease; }
 .mobile-nav { display: none; }
@@ -341,3 +339,12 @@ p { margin-top: 0; }
   border-bottom: 1px solid currentColor;
   padding-bottom: .2rem;
 }
+
+/* Legfrissebb írás a kezdőlapon */
+.latest-writing { margin-bottom: 56px; }
+.latest-heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+.latest-heading .kicker { font: .66rem/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; margin:0 0 1rem; }
+.latest-heading > a { font:.72rem var(--mono); text-underline-offset:.25rem; }
+.latest-writing .writing-item { border-top:1px solid var(--ink); }
+.latest-writing .writing-item h3 { line-height:1.13; max-width:790px; }
+@media (max-width:620px) { .latest-writing { margin-bottom:36px; } }

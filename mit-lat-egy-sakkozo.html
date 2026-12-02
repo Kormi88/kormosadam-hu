@@ -1,0 +1,406 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3efe6"><meta name="description" content="Sakkozói gondolkodás, neurális reprezentációk és modális logika: egy kutatási cikksorozat bevezetése."><title>Mit lát egy sakkozó és mit egy neurális háló egy sakkállásban? — Kormos Ádám</title><style>:root {
+  --paper: #f3efe6;
+  --paper-deep: #ece5d8;
+  --ink: #1b1a17;
+  --muted: #69645b;
+  --line: #cfc5b5;
+  --accent: #7c1f2d;
+  --dark: #191917;
+  --dark-ink: #f1ecdf;
+  --max: 1180px;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 9%, rgba(124,31,45,.035), transparent 28rem),
+    linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)),
+    var(--paper);
+  font-family: var(--sans);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
+  z-index: 99;
+}
+a { color: inherit; }
+button { font: inherit; }
+img, svg { max-width: 100%; display: block; }
+::selection { background: rgba(124,31,45,.18); }
+
+.wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+.skip-link {
+  position: fixed; left: 1rem; top: -5rem; z-index: 200;
+  background: var(--ink); color: var(--paper); padding: .7rem 1rem;
+}
+.skip-link:focus { top: 1rem; }
+
+.site-header {
+  min-height: 86px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid transparent;
+}
+.wordmark { text-decoration: none; display: grid; line-height: 1.12; }
+.wordmark span { font-family: var(--serif); font-size: 1rem; }
+.wordmark small { margin-top: .25rem; color: var(--muted); font-family: var(--mono); font-size: .61rem; letter-spacing: .04em; }
+.desktop-nav { display: flex; align-items: center; gap: 1.5rem; font-family: var(--mono); font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; }
+.desktop-nav a { text-decoration: none; border-bottom: 1px solid transparent; }
+.desktop-nav a:hover, .desktop-nav a:focus-visible { border-color: var(--accent); }
+.language-toggle, .menu-toggle, .notation-button, #fen-button {
+  border: 0; background: none; color: inherit; cursor: pointer;
+}
+.language-toggle { padding: .25rem 0; font-family: var(--mono); font-size: .67rem; }
+.language-toggle b { color: var(--accent); }
+.menu-toggle { display: none; width: 38px; height: 38px; padding: 8px; }
+.menu-toggle span { display: block; height: 1px; background: var(--ink); margin: 7px 0; transition: .2s ease; }
+.mobile-nav { display: none; }
+
+.section-grid { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(260px, 38%); column-gap: 44px; }
+.margin-note { color: var(--accent); font: .65rem/1 var(--mono); writing-mode: vertical-rl; transform: rotate(180deg); padding-top: .25rem; }
+.kicker { margin: 0 0 1.3rem; color: var(--accent); font: .66rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: .99; letter-spacing: -.035em; margin: 0; }
+h1 { font-size: clamp(3.25rem, 6.2vw, 6.4rem); max-width: 780px; }
+h2 { font-size: clamp(2.5rem, 4.5vw, 4.55rem); }
+h3 { font-size: clamp(2rem, 3.5vw, 3.5rem); }
+p { margin-top: 0; }
+
+.hero {
+  padding: 88px 0 96px;
+  align-items: start;
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+.hero-copy { grid-column: 2; padding-top: 1rem; max-width: 980px; }
+.hero-copy .lead { max-width: 720px; margin: 2rem 0 1.5rem; font-family: var(--serif); font-size: clamp(1.1rem, 1.6vw, 1.42rem); line-height: 1.45; }
+.plain-links { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; font: .72rem var(--mono); }
+.plain-links a { text-underline-offset: .25rem; }
+
+
+.identity-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.identity-strip article { padding: 32px 28px 30px; border-right: 1px solid var(--line); }
+.identity-strip article:first-child { padding-left: 0; }
+.identity-strip article:last-child { border-right: 0; padding-right: 0; }
+.identity-strip span { color: var(--accent); font: .62rem var(--mono); }
+.identity-strip h2 { font-size: 1.4rem; margin: .9rem 0 .7rem; }
+.identity-strip p { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 1rem; line-height: 1.5; }
+
+.education-teaser { padding: 75px 0; }
+.education-teaser-inner {
+  display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; padding: 42px 0;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+}
+.education-teaser h2 { font-size: clamp(2.5rem, 4vw, 4rem); max-width: 720px; }
+.education-teaser .intro { font-family: var(--serif); font-size: 1.16rem; max-width: 680px; margin: 1.4rem 0 0; }
+.price-ledger { align-self: end; border-top: 1px solid var(--line); }
+.price-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1.3rem; padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
+.price-row strong { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; }
+.price-row span { font: .72rem var(--mono); white-space: nowrap; }
+.price-ledger .note { margin: 1rem 0 0; color: var(--muted); font-size: .83rem; }
+.underlined-link { display: inline-block; margin-top: 1.25rem; font: .72rem var(--mono); text-underline-offset: .3rem; }
+
+.section-block { padding: 110px 0; }
+.section-heading { align-items: end; padding-bottom: 54px; border-bottom: 1px solid var(--ink); }
+.section-heading h2 { max-width: 800px; }
+.heading-note { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 1rem; line-height: 1.5; }
+.writings-heading-note p { margin: 0; }
+.working-notes-stamp {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-bottom: 1rem; padding-bottom: .65rem; border-bottom: 1px solid var(--line);
+  color: var(--muted); font: .61rem var(--mono); text-transform: lowercase;
+}
+.notation-button { color: var(--accent); border-bottom: 1px dotted var(--accent); padding: 0 0 .08rem; }
+.hidden-note { min-height: 1.3em; margin: .75rem 0 0 !important; color: var(--accent); font: .62rem var(--mono); }
+
+.project-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(360px, .95fr); gap: 44px;
+  padding: 72px 0; border-bottom: 1px solid var(--line); align-items: center;
+}
+.project-row-reverse .project-copy { grid-column: 3; }
+.project-row-reverse .project-figure { grid-column: 2; grid-row: 1; }
+.project-index { color: var(--accent); font: .64rem var(--mono); align-self: start; padding-top: .35rem; }
+.project-copy p:not(.kicker) { max-width: 650px; margin: 1.45rem 0; color: #36332e; font-family: var(--serif); font-size: 1.04rem; line-height: 1.55; }
+.project-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 1px solid var(--line); margin: 1.8rem 0 1.2rem; padding-top: 1rem; }
+.project-facts div { min-width: 0; }
+.project-facts dt { color: var(--muted); font: .58rem var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.project-facts dd { margin: .25rem 0 0; font: .68rem var(--mono); }
+.project-links { display: flex; flex-wrap: wrap; gap: 1rem; font: .67rem var(--mono); }
+.project-links a { text-underline-offset: .28rem; }
+.project-figure { margin: 0; border: 1px solid var(--line); background: rgba(255,255,255,.14); padding: 22px; }
+.project-figure figcaption { margin-top: .85rem; color: var(--muted); font: .62rem/1.5 var(--mono); }
+.domain-shape, .world circle { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.streamlines path, .modal-arrow, .policy-line path { fill: none; stroke: var(--accent); stroke-width: 1.25; }
+.modal-arrow { stroke-linecap: round; stroke-linejoin: round; }
+.lid-arrow { stroke: var(--ink); stroke-width: 1.1; }
+.project-figure text { fill: var(--ink); font-family: var(--mono); font-size: 14px; }
+.points circle { fill: var(--accent); }
+.world text { font-family: var(--serif); font-size: 32px; }
+.board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 1px solid var(--ink); }
+.board span { display: grid; place-items: center; font-size: clamp(1rem, 2.2vw, 1.7rem); }
+.board span:nth-child(16n+2), .board span:nth-child(16n+4), .board span:nth-child(16n+6), .board span:nth-child(16n+8),
+.board span:nth-child(16n+9), .board span:nth-child(16n+11), .board span:nth-child(16n+13), .board span:nth-child(16n+15) { background: #cbbda6; }
+.analysis-note { display: grid; gap: .5rem; padding-top: 1rem; }
+.analysis-note span, .analysis-note small { font: .6rem var(--mono); color: var(--muted); }
+.analysis-note strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+.policy-list { border-top: 1px solid var(--line); }
+.policy-list div { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; border-bottom: 1px solid var(--line); padding: .72rem .2rem; }
+.policy-list span, .policy-list em { font: .62rem var(--mono); color: var(--muted); font-style: normal; }
+.policy-list strong { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; }
+.policy-line { margin-top: 1rem; }
+.all-work-link { display: flex; justify-content: flex-end; padding-top: 1.4rem; font: .7rem var(--mono); }
+
+.writings { background: var(--paper-deep); }
+.writing-list { margin-top: 58px; border-top: 1px solid var(--ink); }
+.writing-item {
+  display: grid; grid-template-columns: 130px minmax(0, 1fr) 170px; gap: 34px; align-items: start;
+  padding: 30px 0; border-bottom: 1px solid var(--line); text-decoration: none;
+}
+.writing-item:hover h3, .writing-item:focus-visible h3 { color: var(--accent); }
+.writing-meta { color: var(--muted); font: .63rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.writing-item h3 { font-size: clamp(1.65rem, 3vw, 2.75rem); transition: color .15s ease; }
+.writing-item p { margin: .65rem 0 0; max-width: 700px; color: var(--muted); font-family: var(--serif); }
+.writing-arrow { justify-self: end; font: .68rem var(--mono); }
+
+.education-section { background: var(--dark); color: var(--dark-ink); }
+.education-section .kicker, .education-section .margin-note { color: #c96b76; }
+.education-head { align-items: end; padding-bottom: 52px; border-bottom: 1px solid rgba(241,236,223,.45); }
+.education-head .heading-note { color: rgba(241,236,223,.66); }
+.education-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.education-card { padding: 58px 58px 15px 0; }
+.education-card + .education-card { border-left: 1px solid rgba(241,236,223,.28); padding-left: 58px; padding-right: 0; }
+.education-number { color: #c96b76; font: .64rem var(--mono); }
+.education-card h3 { margin: 1rem 0 1.3rem; }
+.education-card > p { max-width: 560px; color: rgba(241,236,223,.75); font-family: var(--serif); font-size: 1.08rem; }
+.lesson-details { margin-top: 2rem; border-top: 1px solid rgba(241,236,223,.28); }
+.lesson-details div { display: grid; grid-template-columns: 145px 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid rgba(241,236,223,.18); }
+.lesson-details dt { color: rgba(241,236,223,.55); font: .6rem var(--mono); text-transform: uppercase; }
+.lesson-details dd { margin: 0; font-family: var(--serif); }
+.lesson-price { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid rgba(241,236,223,.45); }
+.lesson-price strong { font: 400 1.4rem var(--serif); }
+.lesson-price span { font: .7rem var(--mono); }
+.education-section .underlined-link { color: var(--dark-ink); }
+
+.about, .contact { align-items: start; }
+.about-heading h2, .contact h2 { max-width: 760px; }
+.about-copy, .contact-copy { font-family: var(--serif); font-size: 1.08rem; }
+.about-copy p, .contact-copy p { margin-bottom: 1.2rem; }
+.email-link { display: inline-block; margin-top: 1rem; font: clamp(1.6rem, 3vw, 2.8rem)/1.1 var(--serif); text-underline-offset: .35rem; overflow-wrap: anywhere; }
+.contact { border-top: 1px solid var(--ink); }
+
+.site-footer {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+  min-height: 110px; border-top: 1px solid var(--line); color: var(--muted); font: .58rem var(--mono);
+}
+.site-footer > :last-child { justify-self: end; }
+#fen-button { max-width: 430px; color: var(--muted); font: .54rem var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soul-note {
+  position: fixed; left: 50%; bottom: 2rem; transform: translate(-50%, 130%); opacity: 0; z-index: 120;
+  background: var(--ink); color: var(--paper); padding: .85rem 1rem; font: .63rem var(--mono); transition: .28s ease;
+}
+.soul-note.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* Writings index and article template */
+.page-hero { padding: 92px 0 70px; border-bottom: 1px solid var(--ink); }
+.page-hero h1 { max-width: 980px; }
+.page-hero .lead { max-width: 740px; margin-top: 1.8rem; font-family: var(--serif); font-size: 1.2rem; }
+.archive { padding: 55px 0 110px; }
+.archive-year { display: grid; grid-template-columns: 115px 1fr; gap: 40px; padding: 40px 0 65px; border-bottom: 1px solid var(--line); }
+.archive-year > h2 { color: var(--accent); font: 1rem var(--mono); }
+.archive-list { border-top: 1px solid var(--ink); }
+.archive-entry { display: grid; grid-template-columns: 110px 1fr 70px; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.archive-entry time, .archive-entry span { font: .62rem var(--mono); color: var(--muted); }
+.archive-entry h3 { font-size: clamp(1.45rem, 2.4vw, 2.25rem); }
+.archive-entry:hover h3 { color: var(--accent); }
+.article-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 84px 0 120px; display: grid; grid-template-columns: 165px minmax(0, 720px) 1fr; gap: 42px; }
+.article-meta { color: var(--muted); font: .62rem/1.7 var(--mono); }
+.article-meta a { display: inline-block; margin-top: 1rem; }
+.article-body h1 { font-size: clamp(3rem, 6vw, 5.7rem); }
+.article-body .dek { margin: 2rem 0 3rem; font: 1.35rem/1.45 var(--serif); color: #454039; }
+.article-body h2 { margin: 3.5rem 0 1.2rem; font-size: 2.5rem; }
+.article-body p, .article-body li { font: 1.08rem/1.75 var(--serif); }
+.article-body blockquote { margin: 2.5rem 0; padding-left: 1.5rem; border-left: 2px solid var(--accent); font: 1.35rem/1.5 var(--serif); }
+.article-body code { font-family: var(--mono); font-size: .87em; }
+.article-body pre { overflow-x: auto; padding: 1.2rem; border: 1px solid var(--line); background: rgba(255,255,255,.18); }
+.article-aside { align-self: start; position: sticky; top: 2rem; border-top: 1px solid var(--ink); padding-top: 1rem; color: var(--muted); font: .62rem/1.6 var(--mono); }
+.article-placeholder { margin: 2.5rem 0; border: 1px solid var(--line); min-height: 260px; display: grid; place-items: center; color: var(--muted); font: .65rem var(--mono); background: rgba(255,255,255,.12); }
+
+@media (max-width: 920px) {
+  .desktop-nav { display: none; }
+  .menu-toggle { display: block; }
+  .mobile-nav {
+    position: fixed; inset: 86px 20px auto; z-index: 110; padding: 1.2rem;
+    display: grid; gap: 1rem; background: var(--paper); border: 1px solid var(--ink);
+    opacity: 0; pointer-events: none; transform: translateY(-10px); transition: .2s ease;
+    font: .75rem var(--mono); text-transform: uppercase;
+  }
+  .mobile-nav.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mobile-nav a { text-decoration: none; }
+  .section-grid { grid-template-columns: 28px 1fr; column-gap: 22px; }
+  .section-grid > :nth-child(3) { grid-column: 2; }
+  .hero { padding-top: 52px; grid-template-columns: 28px 1fr; }
+  .hero-copy { grid-column: 2; }
+  .identity-strip { grid-template-columns: 1fr; }
+  .identity-strip article { border-right: 0; border-bottom: 1px solid var(--line); padding: 25px 0; }
+  .identity-strip article:last-child { border-bottom: 0; }
+  .education-teaser-inner { grid-template-columns: 1fr; gap: 35px; }
+  .project-row { grid-template-columns: 28px 1fr; gap: 22px; }
+  .project-row .project-copy, .project-row-reverse .project-copy { grid-column: 2; }
+  .project-row .project-figure, .project-row-reverse .project-figure { grid-column: 2; grid-row: auto; }
+  .project-index { grid-row: 1 / span 2; }
+  .writing-item { grid-template-columns: 100px 1fr; }
+  .writing-arrow { display: none; }
+  .education-grid { grid-template-columns: 1fr; }
+  .education-card { padding-right: 0; }
+  .education-card + .education-card { border-left: 0; border-top: 1px solid rgba(241,236,223,.28); padding-left: 0; margin-top: 35px; }
+  .site-footer { grid-template-columns: 1fr; padding: 28px 0; }
+  .site-footer > :last-child { justify-self: start; }
+  #fen-button { max-width: 100%; }
+  .article-shell { grid-template-columns: 110px 1fr; }
+  .article-aside { display: none; }
+}
+
+@media (max-width: 620px) {
+  .wrap, .article-shell { width: min(100% - 28px, var(--max)); }
+  .site-header { min-height: 72px; }
+  .mobile-nav { inset: 72px 14px auto; }
+  .wordmark small { display: none; }
+  .section-grid { grid-template-columns: 20px 1fr; column-gap: 12px; }
+  h1 { font-size: clamp(2.7rem, 14vw, 4.2rem); }
+  h2 { font-size: 2.6rem; }
+  h3 { font-size: 2.1rem; }
+  .hero { padding: 42px 0 68px; grid-template-columns: 20px 1fr; }
+  .hero-copy .lead { font-size: 1.05rem; }
+  .education-teaser { padding: 54px 0; }
+  .education-teaser-inner { padding: 30px 0; }
+  .price-row { grid-template-columns: 1fr; gap: .2rem; }
+  .section-block { padding: 78px 0; }
+  .section-heading { padding-bottom: 38px; }
+  .project-row { padding: 52px 0; }
+  .project-facts { grid-template-columns: 1fr; }
+  .project-figure { padding: 13px; }
+  .writing-item { grid-template-columns: 1fr; gap: 8px; padding: 25px 0; }
+  .education-card { padding-top: 42px; }
+  .lesson-details div { grid-template-columns: 1fr; gap: .3rem; }
+  .lesson-price { align-items: flex-start; flex-direction: column; }
+  .site-footer { font-size: .54rem; }
+  .article-shell { display: block; padding-top: 52px; }
+  .article-meta { margin-bottom: 2rem; }
+  .archive-year { grid-template-columns: 1fr; gap: 12px; }
+  .archive-entry { grid-template-columns: 70px 1fr; }
+  .archive-entry > span:last-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+.project-figure-image {
+  padding: 0;
+  overflow: hidden;
+  background: #f6f1e8;
+}
+.project-figure-image picture {
+  display: block;
+}
+.project-figure-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f6f1e8;
+}
+.project-figure-image figcaption {
+  margin: 0;
+  padding: .85rem 1rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+
+.project-status {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .2rem;
+}
+
+/* Az írások külön olvasási felülete */
+.article-shell { grid-template-columns: 150px minmax(0, 720px); justify-content:center; gap: 48px; padding-top: 68px; }
+.article-body { min-width: 0; }
+.article-body h1 { font-size:clamp(2.6rem,5.2vw,4.7rem); line-height:1.04; margin:0 0 2.15rem; }
+.article-body .kicker { font: .7rem/1.5 var(--mono); color:var(--accent); margin:0 0 1.1rem; }
+.article-body p { font-size:1.14rem; line-height:1.75; margin:0 0 1.25em; }
+.article-body h2 { font-size:clamp(1.9rem,3vw,2.5rem); line-height:1.13; margin:2.5rem 0 1.15rem; }
+.article-body figure { margin:2.1rem 0 2.4rem; }
+.article-body figure svg { margin-inline:auto; height:auto; width:100%; }
+.article-body .chess-figure svg { max-width:410px; }
+.article-body figcaption { margin-top:.8rem; font:.78rem/1.6 var(--sans); color:var(--muted); }
+.modal-figures { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+.modal-figures > div { min-width:0; }
+.figure-label { font:.66rem/1.5 var(--mono); color:var(--accent); text-transform:uppercase; letter-spacing:.07em; margin-bottom:.65rem; }
+.article-body .formula { font-family:var(--serif); text-align:center; font-size:1.3rem; padding:.75rem; background:rgba(255,255,255,.25); }
+.modal-table { width:100%; border-collapse:collapse; font:1rem/1.45 var(--serif); margin:1.6rem 0; }
+.modal-table th,.modal-table td { border-bottom:1px solid var(--line); padding:.75rem .4rem; text-align:left; vertical-align:top; }
+.modal-table th { font: .68rem/1.4 var(--mono); color:var(--muted); text-transform:uppercase; }
+.modal-table td:first-child { white-space:nowrap; font-size:1.1rem; }
+.article-body .next-piece { margin-top:2.5rem; border-top:1px solid var(--line); padding-top:1.3rem; color:var(--accent); }
+.article-body .sources { border-top:1px solid var(--line); margin-top:2.5rem; padding-top:1rem; }
+.article-body .sources h2 { font-size:1.4rem; margin:0 0 .7rem; }
+.article-body .sources p { font:.83rem/1.6 var(--sans); color:var(--muted); overflow-wrap:anywhere; }
+.series-title { font-family:var(--serif); font-size:clamp(1.6rem,3.8vw,2.6rem); line-height:1.15; }
+.series-section { max-width:880px; padding:2.5rem 0 5rem; }
+.series-entry { display:block; padding:1.5rem 0; text-decoration:none; border-top:1px solid var(--line); }
+.series-entry h3 { font-size:clamp(1.6rem,3vw,2.4rem); line-height:1.12; }
+.series-entry:hover h3 { color:var(--accent); }
+.series-entry p { margin:.75rem 0 0; max-width:680px; color:var(--muted); font:1.04rem/1.6 var(--serif); }
+.series-note { border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); font:.85rem/1.6 var(--sans); }
+@media (max-width:920px) {.article-shell {grid-template-columns:110px minmax(0,1fr);gap:26px;} }
+@media (max-width:620px) {.article-shell {display:block;padding-top:36px;} .modal-figures{grid-template-columns:1fr; gap:24px;} .article-body p{font-size:1.06rem;} .modal-table{font-size:.91rem;} .article-body h1{font-size:clamp(2.45rem,9vw,3.6rem);} }
+</style></head><body><a class="skip-link" href="#main">Ugrás a tartalomhoz</a><header class="site-header wrap"><a class="wordmark" href="index.html"><span>Kormos Ádám</span><small>matematika / gépi tanulás / sakk</small></a><nav class="desktop-nav" aria-label="Fő navigáció"><a href="index.html#projects">Projektek</a><a href="index.html#education">Oktatás</a><a href="writings.html" aria-current="page">Írások</a><a href="index.html#about">Rólam</a><a href="index.html#contact">Kapcsolat</a></nav><button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü megnyitása" type="button"><span></span><span></span></button></header><nav class="mobile-nav wrap" id="mobile-menu" aria-label="Mobil navigáció"><a href="index.html#projects">Projektek</a><a href="index.html#education">Oktatás</a><a href="writings.html" aria-current="page">Írások</a><a href="index.html#about">Rólam</a><a href="index.html#contact">Kapcsolat</a></nav><main class="article-shell" id="main"><aside class="article-meta"><span>SAKK / MATEMATIKA / ML</span><br><span>1. rész</span><br><time datetime="2026-12-02">2026. december 2.</time><br><span>kb. 5 perc olvasás</span><br><a href="writings.html">← Minden írás</a></aside><article class="article-body"><header><p class="kicker">Rejtett világok a sakktáblán · 01</p><h1>Mit lát egy sakkozó és mit egy neurális háló egy sakkállásban?</h1></header>
+<p>Amikor egy kezdő barátkozni kezd a sakkjátékkal, nagyon hamar megismer olyan fogalmakat, mint gyalogszerkezet, nyílt vonal, centrum, királyállás, meg ezer másik hasonlót. Majd megismer olyan, ezekre a fogalmakra épülő összefüggéseket, mint „zárt állásban a huszár hasznosabb könnyűtiszt, mint a futó”, „a bástya a nyílt vonalakat szereti”, „huszár a tábla szélen,  sakkozónak szégyen”, és ezekből is ezer másik hasonlót. Ezek az összefüggések adhatnak valamiféle kapaszkodót, de sokszor sajnos teljes tévútra viszik a sakkszerető versenyzőt. Aztán ahogy erősödik egy játékos, egyre inkább intuitíven kezdi érzékelni egy konkrét állás sajátosságait. Felmerül a kérdés: vajon a hagyományos sakkfogalmaink mennyire ragadják meg jól azt a struktúrát, amelyet egy erős sakkozó intuitíve érzékel?</p>
+<p>És mit lát egy neurális háló a sakktáblán? Illetve lehet-e ez a tudás hasznos egy sakkozónak? Egyáltalán ki tudjuk-e nyerni ezt az információt emberi nyelven értelmezhető módon egy hálóból? És ami talán a legérdekesebb: képes-e egy neurális háló olyan összefüggéseket felismerni, amelyek leírására jelenleg még megfelelő sakkfogalmaink sincsenek?</p>
+<p>Ezek a kérdések egy ideje foglalkoztatnak. Azon is elkezdtem gondolkodni, hogy milyen eszközökkel lehetne közelebb kerülni a megválaszolásukhoz. Volt már jópár erre irányuló kísérletem, amelyek egy része egyelőre kudarcba fulladt.</p>
+<p>Persze egy olyan korban élünk, amikor ezeknek a projekteknek a létjogosultsága pillanatok alatt elillanhat, vagy már el is illant. De ezzel én most itt nem foglalkozom, szóval vágjunk bele!</p>
+<h2>Mit látott az AlphaZero?</h2>
+<figure class="chess-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 450" role="img" aria-labelledby="boardtitle boarddesc"><title id="boardtitle">Világos lép: Bxh5 és Vc1</title><desc id="boarddesc">AlphaZero tanulmány, 2. ábra; FEN: 1rbr1k2/5p2/2p2qp1/p1N4n/4Pp2/1B3P2/PP5R/K5QR w - - 0 37. A szaggatott kék nyíl a h2-h5 bástyalépést, a bordó nyíl a g1-c1 vezérlépést mutatja.</desc><rect x="25" y="10" width="50" height="50" fill="#eee4d0"/><rect x="75" y="10" width="50" height="50" fill="#ac9175"/><path d="M1238 1156V1250H598V1156ZM1312 179V290H524V179ZM776 1494H1053V1339H1224V1494H1494V1332H1379V1188L1287 1038V453L1379 304V161H1494V-2H341V161H456V304L549 456H550V1037H549L456 1188V1332H341V1494H606V1339H776ZM1439 54V109H397V54Z" transform="translate(81.174 48) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="125" y="10" width="50" height="50" fill="#eee4d0"/><path d="M684 514Q684 574 716 627Q724 644 735 658Q675 696 639 759Q598 831 597 911V915Q598 995 639 1068Q682 1143 760 1185Q788 1199 818 1209Q792 1227 775 1256Q753 1295 753 1336Q753 1379 775.5 1416.5Q798 1454 837.0 1475.0Q876 1496 918 1496Q959 1496 998.0 1475.0Q1037 1454 1059.5 1416.5Q1082 1379 1082 1336Q1082 1295 1061 1256Q1045 1227 1019 1208Q1047 1199 1076 1185Q1153 1143 1197 1068Q1239 995 1240 915V911Q1239 831 1197 759Q1160 697 1102 659Q1113 644 1121 627Q1152 574 1152 514Q1152 456 1120 402L1398 0H438L709 404Q684 457 684 514ZM977 738V862H1149V970H977V1094H859V970H687V862H859V738Z" transform="translate(131.174 48) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="175" y="10" width="50" height="50" fill="#ac9175"/><path d="M1238 1156V1250H598V1156ZM1312 179V290H524V179ZM776 1494H1053V1339H1224V1494H1494V1332H1379V1188L1287 1038V453L1379 304V161H1494V-2H341V161H456V304L549 456H550V1037H549L456 1188V1332H341V1494H606V1339H776ZM1439 54V109H397V54Z" transform="translate(181.174 48) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="225" y="10" width="50" height="50" fill="#eee4d0"/><rect x="275" y="10" width="50" height="50" fill="#ac9175"/><path d="M848 967Q849 970 851 973Q816 1016 765 1044Q691 1085 613.0 1085.0Q535 1085 461.5 1044.5Q388 1004 346.0 929.5Q304 855 304 775Q304 694 345.0 621.0Q386 548 460 508Q482 494 505 486H848ZM989 486H1331Q1355 494 1377 508Q1451 548 1491.5 621.0Q1532 694 1532 775Q1532 855 1490.5 929.5Q1449 1004 1375.5 1044.5Q1302 1085 1223 1085Q1146 1085 1072 1044Q1020 1016 986 973Q988 970 989 967ZM540 383V80H1297V383ZM458 0V383Q416 396 378 418Q309 472 255.0 570.0Q201 668 201 775Q201 883 256.0 981.5Q311 1080 410.0 1133.0Q509 1186 613 1186Q693 1186 769 1155V1157Q769 1193 787.0 1224.5Q805 1256 837 1274Q850 1281 866 1285V1339H758V1409H866V1496H971V1409H1079V1339H971V1285Q987 1281 1000 1274Q1031 1256 1049.5 1224.5Q1068 1193 1068 1157V1155Q1144 1186 1223 1186Q1327 1186 1426.0 1133.0Q1525 1080 1580.0 981.5Q1635 883 1635 775Q1635 668 1581.0 570.0Q1527 472 1459 418Q1420 396 1379 383V0ZM825 1149Q825 1124 837.5 1102.5Q850 1081 872.5 1068.5Q895 1056 918 1056Q942 1056 964.5 1068.5Q987 1081 999.0 1102.5Q1011 1124 1011 1149Q1011 1173 999.0 1195.5Q987 1218 964.5 1229.5Q942 1241 918 1241Q895 1241 872.5 1229.5Q850 1218 837.5 1195.5Q825 1173 825 1149ZM1245 331V131H592V331ZM798 537H518Q500 544 483 556Q422 589 389.0 649.5Q356 710 356 777Q356 843 390.0 904.5Q424 966 483.5 999.5Q543 1033 607 1033Q669 1033 730 1000Q771 977 800 941Q798 938 798 936ZM1039 936Q1039 938 1037 941Q1066 977 1107 1000Q1168 1033 1229 1033Q1294 1033 1353.5 999.5Q1413 966 1447.0 904.5Q1481 843 1481 777Q1481 710 1448.0 649.5Q1415 589 1354 556Q1336 544 1318 537H1039Z" transform="translate(281.174 48) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="325" y="10" width="50" height="50" fill="#eee4d0"/><rect x="375" y="10" width="50" height="50" fill="#ac9175"/><rect x="25" y="60" width="50" height="50" fill="#ac9175"/><rect x="75" y="60" width="50" height="50" fill="#eee4d0"/><rect x="125" y="60" width="50" height="50" fill="#ac9175"/><rect x="175" y="60" width="50" height="50" fill="#eee4d0"/><rect x="225" y="60" width="50" height="50" fill="#ac9175"/><rect x="275" y="60" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(281.174 98) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="325" y="60" width="50" height="50" fill="#ac9175"/><rect x="375" y="60" width="50" height="50" fill="#eee4d0"/><rect x="25" y="110" width="50" height="50" fill="#eee4d0"/><rect x="75" y="110" width="50" height="50" fill="#ac9175"/><rect x="125" y="110" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(131.174 148) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="175" y="110" width="50" height="50" fill="#ac9175"/><rect x="225" y="110" width="50" height="50" fill="#eee4d0"/><rect x="275" y="110" width="50" height="50" fill="#ac9175"/><path d="M333 1019Q238 1021 226 1116Q226 1144 240.5 1169.5Q255 1195 282.0 1209.0Q309 1223 338 1223Q366 1223 393.0 1209.0Q420 1195 434.0 1169.5Q448 1144 448 1116Q444 1052 387 1030L626 524L574 1226Q491 1226 473 1319Q473 1347 487.5 1372.0Q502 1397 528.5 1411.0Q555 1425 586 1425Q614 1425 640.5 1411.0Q667 1397 681.5 1372.0Q696 1347 696 1319Q694 1274 648 1240L837 492L880 1312Q813 1342 811 1390Q811 1418 826.0 1444.0Q841 1470 867.5 1483.0Q894 1496 921 1496Q950 1496 976.5 1483.0Q1003 1470 1018.0 1444.0Q1033 1418 1033 1390Q1030 1336 963 1312L1001 490L1186 1230Q1140 1277 1140 1319Q1140 1346 1154.5 1371.5Q1169 1397 1196.0 1411.0Q1223 1425 1250 1425Q1280 1425 1307.0 1411.0Q1334 1397 1348.5 1371.5Q1363 1346 1363 1319Q1352 1234 1266 1218L1174 524L1431 1039Q1388 1073 1388 1116Q1388 1144 1402.5 1169.5Q1417 1195 1443.5 1208.5Q1470 1222 1498 1222Q1528 1222 1554.5 1208.5Q1581 1195 1595.5 1169.5Q1610 1144 1610 1116Q1597 1022 1498 1022L1338 559V0H477V559ZM1281 356V434H554V356ZM1281 58V137H554V58Z" transform="translate(281.174 148) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="325" y="110" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(331.174 148) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="375" y="110" width="50" height="50" fill="#ac9175"/><rect x="25" y="160" width="50" height="50" fill="#ac9175"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(31.174 198) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="75" y="160" width="50" height="50" fill="#eee4d0"/><rect x="125" y="160" width="50" height="50" fill="#ac9175"/><path d="M790 1254Q827 1277 827 1316Q827 1341 812.0 1369.5Q797 1398 797 1420Q797 1466 855 1496Q940 1415 947.5 1370.5Q955 1326 955 1313Q955 1266 921 1254H925Q925 1253 923 1253Q1459 913 1504 0H534Q521 56 521 114Q521 274 723.5 415.5Q926 557 926 670Q926 678 925 685Q859 518 742 518Q742 518 732 518Q642 372 539 372Q535 372 532 372L580 476L473 396Q359 424 332 507Q420 736 420 926Q420 953 418 979Q466 1088 565 1192Q568 1202 568 1211Q568 1239 545.5 1252.0Q523 1265 523 1300Q523 1337 543 1403Q647 1376 703 1254ZM533 999V983Q537 953 545 953H566Q635 953 635 1002Q635 1036 678 1084H672Q576 1084 539 1020ZM424 549V525Q424 496 452 496H462Q534 511 534 564L527 598Q465 598 424 549ZM922 1174 974 1085Q1349 816 1355 52H1432Q1387 902 922 1174Z" transform="translate(131.174 198) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="175" y="160" width="50" height="50" fill="#eee4d0"/><rect x="225" y="160" width="50" height="50" fill="#ac9175"/><rect x="275" y="160" width="50" height="50" fill="#eee4d0"/><rect x="325" y="160" width="50" height="50" fill="#ac9175"/><rect x="375" y="160" width="50" height="50" fill="#eee4d0"/><path d="M790 1254Q827 1277 827 1316Q827 1341 812.0 1369.5Q797 1398 797 1420Q797 1466 855 1496Q940 1415 947.5 1370.5Q955 1326 955 1313Q955 1266 921 1254H925Q925 1253 923 1253Q1459 913 1504 0H534Q521 56 521 114Q521 274 723.5 415.5Q926 557 926 670Q926 678 925 685Q859 518 742 518Q742 518 732 518Q642 372 539 372Q535 372 532 372L580 476L473 396Q359 424 332 507Q420 736 420 926Q420 953 418 979Q466 1088 565 1192Q568 1202 568 1211Q568 1239 545.5 1252.0Q523 1265 523 1300Q523 1337 543 1403Q647 1376 703 1254ZM533 999V983Q537 953 545 953H566Q635 953 635 1002Q635 1036 678 1084H672Q576 1084 539 1020ZM424 549V525Q424 496 452 496H462Q534 511 534 564L527 598Q465 598 424 549ZM922 1174 974 1085Q1349 816 1355 52H1432Q1387 902 922 1174Z" transform="translate(381.174 198) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="25" y="210" width="50" height="50" fill="#eee4d0"/><rect x="75" y="210" width="50" height="50" fill="#ac9175"/><rect x="125" y="210" width="50" height="50" fill="#eee4d0"/><rect x="175" y="210" width="50" height="50" fill="#ac9175"/><rect x="225" y="210" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(231.174 248) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="275" y="210" width="50" height="50" fill="#ac9175"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(281.174 248) scale(0.02050781 -0.02050781)" fill="#25211d" stroke="none" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="325" y="210" width="50" height="50" fill="#eee4d0"/><rect x="375" y="210" width="50" height="50" fill="#ac9175"/><rect x="25" y="260" width="50" height="50" fill="#ac9175"/><rect x="75" y="260" width="50" height="50" fill="#eee4d0"/><path d="M684 514Q684 574 716 627Q724 644 735 658Q675 696 639 759Q598 831 597 911V915Q598 995 639 1068Q682 1143 760 1185Q788 1199 818 1209Q792 1227 775 1256Q753 1295 753 1336Q753 1379 775.5 1416.5Q798 1454 837.0 1475.0Q876 1496 918 1496Q959 1496 998.0 1475.0Q1037 1454 1059.5 1416.5Q1082 1379 1082 1336Q1082 1295 1061 1256Q1045 1227 1019 1208Q1047 1199 1076 1185Q1153 1143 1197 1068Q1239 995 1240 915V911Q1239 831 1197 759Q1160 697 1102 659Q1113 644 1121 627Q1152 574 1152 514Q1152 456 1120 402L1398 0H438L709 404Q684 457 684 514ZM977 738V862H1149V970H977V1094H859V970H687V862H859V738Z" transform="translate(81.174 298) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="125" y="260" width="50" height="50" fill="#ac9175"/><rect x="175" y="260" width="50" height="50" fill="#eee4d0"/><rect x="225" y="260" width="50" height="50" fill="#ac9175"/><rect x="275" y="260" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(281.174 298) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="325" y="260" width="50" height="50" fill="#ac9175"/><rect x="375" y="260" width="50" height="50" fill="#eee4d0"/><rect x="25" y="310" width="50" height="50" fill="#eee4d0"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(31.174 348) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="75" y="310" width="50" height="50" fill="#ac9175"/><path d="M315 -1Q304 56 304 114Q304 274 386.5 420.5Q469 567 615 645Q653 666 693 681Q663 710 642 748Q600 823 600 905Q600 988 642.5 1063.5Q685 1139 762 1181Q789 1195 818 1205Q792 1224 777 1253Q754 1292 754.0 1334.0Q754 1376 776.0 1414.5Q798 1453 837.0 1474.0Q876 1495 917 1495Q957 1495 996.0 1474.0Q1035 1453 1057.5 1414.5Q1080 1376 1080.0 1334.0Q1080 1292 1059 1253Q1042 1224 1017 1204Q1044 1195 1074 1181Q1149 1139 1192.0 1063.5Q1235 988 1235 905Q1235 823 1194 748Q1172 710 1142 681Q1180 665 1218 645Q1365 567 1448.0 420.5Q1531 274 1531 114Q1531 56 1519 -1Z" transform="translate(81.174 348) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="125" y="310" width="50" height="50" fill="#eee4d0"/><rect x="175" y="310" width="50" height="50" fill="#ac9175"/><rect x="225" y="310" width="50" height="50" fill="#eee4d0"/><rect x="275" y="310" width="50" height="50" fill="#ac9175"/><rect x="325" y="310" width="50" height="50" fill="#eee4d0"/><rect x="375" y="310" width="50" height="50" fill="#ac9175"/><path d="M1238 1156V1250H598V1156ZM1312 179V290H524V179ZM776 1494H1053V1339H1224V1494H1494V1332H1379V1188L1287 1038V453L1379 304V161H1494V-2H341V161H456V304L549 456H550V1037H549L456 1188V1332H341V1494H606V1339H776ZM1439 54V109H397V54Z" transform="translate(381.174 348) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="25" y="360" width="50" height="50" fill="#ac9175"/><path d="M848 967Q849 970 851 973Q816 1016 765 1044Q691 1085 613.0 1085.0Q535 1085 461.5 1044.5Q388 1004 346.0 929.5Q304 855 304 775Q304 694 345.0 621.0Q386 548 460 508Q482 494 505 486H848ZM989 486H1331Q1355 494 1377 508Q1451 548 1491.5 621.0Q1532 694 1532 775Q1532 855 1490.5 929.5Q1449 1004 1375.5 1044.5Q1302 1085 1223 1085Q1146 1085 1072 1044Q1020 1016 986 973Q988 970 989 967ZM540 383V80H1297V383ZM458 0V383Q416 396 378 418Q309 472 255.0 570.0Q201 668 201 775Q201 883 256.0 981.5Q311 1080 410.0 1133.0Q509 1186 613 1186Q693 1186 769 1155V1157Q769 1193 787.0 1224.5Q805 1256 837 1274Q850 1281 866 1285V1339H758V1409H866V1496H971V1409H1079V1339H971V1285Q987 1281 1000 1274Q1031 1256 1049.5 1224.5Q1068 1193 1068 1157V1155Q1144 1186 1223 1186Q1327 1186 1426.0 1133.0Q1525 1080 1580.0 981.5Q1635 883 1635 775Q1635 668 1581.0 570.0Q1527 472 1459 418Q1420 396 1379 383V0ZM825 1149Q825 1124 837.5 1102.5Q850 1081 872.5 1068.5Q895 1056 918 1056Q942 1056 964.5 1068.5Q987 1081 999.0 1102.5Q1011 1124 1011 1149Q1011 1173 999.0 1195.5Q987 1218 964.5 1229.5Q942 1241 918 1241Q895 1241 872.5 1229.5Q850 1218 837.5 1195.5Q825 1173 825 1149ZM1245 331V131H592V331ZM798 537H518Q500 544 483 556Q422 589 389.0 649.5Q356 710 356 777Q356 843 390.0 904.5Q424 966 483.5 999.5Q543 1033 607 1033Q669 1033 730 1000Q771 977 800 941Q798 938 798 936ZM1039 936Q1039 938 1037 941Q1066 977 1107 1000Q1168 1033 1229 1033Q1294 1033 1353.5 999.5Q1413 966 1447.0 904.5Q1481 843 1481 777Q1481 710 1448.0 649.5Q1415 589 1354 556Q1336 544 1318 537H1039Z" transform="translate(31.174 398) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="75" y="360" width="50" height="50" fill="#eee4d0"/><rect x="125" y="360" width="50" height="50" fill="#ac9175"/><rect x="175" y="360" width="50" height="50" fill="#eee4d0"/><rect x="225" y="360" width="50" height="50" fill="#ac9175"/><rect x="275" y="360" width="50" height="50" fill="#eee4d0"/><rect x="325" y="360" width="50" height="50" fill="#ac9175"/><path d="M333 1019Q238 1021 226 1116Q226 1144 240.5 1169.5Q255 1195 282.0 1209.0Q309 1223 338 1223Q366 1223 393.0 1209.0Q420 1195 434.0 1169.5Q448 1144 448 1116Q444 1052 387 1030L626 524L574 1226Q491 1226 473 1319Q473 1347 487.5 1372.0Q502 1397 528.5 1411.0Q555 1425 586 1425Q614 1425 640.5 1411.0Q667 1397 681.5 1372.0Q696 1347 696 1319Q694 1274 648 1240L837 492L880 1312Q813 1342 811 1390Q811 1418 826.0 1444.0Q841 1470 867.5 1483.0Q894 1496 921 1496Q950 1496 976.5 1483.0Q1003 1470 1018.0 1444.0Q1033 1418 1033 1390Q1030 1336 963 1312L1001 490L1186 1230Q1140 1277 1140 1319Q1140 1346 1154.5 1371.5Q1169 1397 1196.0 1411.0Q1223 1425 1250 1425Q1280 1425 1307.0 1411.0Q1334 1397 1348.5 1371.5Q1363 1346 1363 1319Q1352 1234 1266 1218L1174 524L1431 1039Q1388 1073 1388 1116Q1388 1144 1402.5 1169.5Q1417 1195 1443.5 1208.5Q1470 1222 1498 1222Q1528 1222 1554.5 1208.5Q1581 1195 1595.5 1169.5Q1610 1144 1610 1116Q1597 1022 1498 1022L1338 559V0H477V559ZM1281 356V434H554V356ZM1281 58V137H554V58Z" transform="translate(331.174 398) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><rect x="375" y="360" width="50" height="50" fill="#eee4d0"/><path d="M1238 1156V1250H598V1156ZM1312 179V290H524V179ZM776 1494H1053V1339H1224V1494H1494V1332H1379V1188L1287 1038V453L1379 304V161H1494V-2H341V161H456V304L549 456H550V1037H549L456 1188V1332H341V1494H606V1339H776ZM1439 54V109H397V54Z" transform="translate(381.174 398) scale(0.02050781 -0.02050781)" fill="#fffaf1" stroke="#332b24" stroke-width="0.8" vector-effect="non-scaling-stroke" paint-order="stroke"/><text x="15" y="40" font-size="12" text-anchor="middle" fill="#69645b">8</text><text x="50" y="428" font-size="12" text-anchor="middle" fill="#69645b">a</text><text x="15" y="90" font-size="12" text-anchor="middle" fill="#69645b">7</text><text x="100" y="428" font-size="12" text-anchor="middle" fill="#69645b">b</text><text x="15" y="140" font-size="12" text-anchor="middle" fill="#69645b">6</text><text x="150" y="428" font-size="12" text-anchor="middle" fill="#69645b">c</text><text x="15" y="190" font-size="12" text-anchor="middle" fill="#69645b">5</text><text x="200" y="428" font-size="12" text-anchor="middle" fill="#69645b">d</text><text x="15" y="240" font-size="12" text-anchor="middle" fill="#69645b">4</text><text x="250" y="428" font-size="12" text-anchor="middle" fill="#69645b">e</text><text x="15" y="290" font-size="12" text-anchor="middle" fill="#69645b">3</text><text x="300" y="428" font-size="12" text-anchor="middle" fill="#69645b">f</text><text x="15" y="340" font-size="12" text-anchor="middle" fill="#69645b">2</text><text x="350" y="428" font-size="12" text-anchor="middle" fill="#69645b">g</text><text x="15" y="390" font-size="12" text-anchor="middle" fill="#69645b">1</text><text x="400" y="428" font-size="12" text-anchor="middle" fill="#69645b">h</text><rect x="25" y="10" width="400" height="400" fill="none" stroke="#57483b" stroke-width="1.5"/><defs><marker id="rookArrow" markerWidth="4" markerHeight="4" refX="3.5" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4Z" fill="#50869b"/></marker><marker id="queenArrow" markerWidth="4" markerHeight="4" refX="3.5" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4Z" fill="#7c1f2d"/></marker></defs><path d="M400 320 L400 207" stroke="#50869b" stroke-width="4" stroke-dasharray="7 5" fill="none" marker-end="url(#rookArrow)"/><path d="M330 385 L163 385" stroke="#7c1f2d" stroke-width="4" fill="none" marker-end="url(#queenArrow)"/></svg><figcaption>1. ábra. Világos lép. Szaggatott kék nyíl: Bxh5 (bástya h2-ről h5-re); bordó nyíl: Vc1 (vezér g1-ről c1-re). Saját újrarajzolás Schut és mtsai. (2025), 2. ábra alapján. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002201/#fig02">Eredeti tanulmány</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption></figure>
+<p>Az ábrán látható állást a <a href="https://doi.org/10.1073/pnas.2406675122">„Bridging the human–AI knowledge gap through concept discovery and transfer in AlphaZero”</a> című cikkből kölcsönöztem. Ebben az állásban a cikk szerzői szerint a legtöbb sakkozó Bxh5-öt lépne (ami teljesen reális állításnak tűnik). Világos nehéztisztjei a királyszárnyon helyezkednek el, így természetesnek tűnik ott keresni a folytatást. A Bxh5 azonban kiengedi az előnyt, míg az AlphaZero és a Stockfish szerint is a Vc1 a legjobb lépés. A gép a királyszárnyi támadás folytatása helyett a vezérszárnyra csoportosítaná át a figuráit.</p>
+<p>Mi az oka annak, hogy egy emberi játékos nagy valószínűséggel Bxh5-öt lépne, míg a gép megtalálja a Vc1-et? Elképzelhető, hogy a különbség pusztán a számítási kapacitásból adódik. De ettől még létezhet másik ezer, látszólag különböző állás, ahol ugyanaz a stratégiai gondolat működik, mint itt, Vc1 képében. (Az említett cikkben éppen ilyen általánosítható fogalmakat kerestek a szerzők.)</p>
+<p>De vajon mitől tekintünk két sakkállást stratégiai szempontból hasonlónak? Kézenfekvő lehet a gyalogszerkezet, az anyagi viszonyok vagy a figurák elhelyezkedése alapján keresni a hasonlóságot. Sakkozóként azonban gyakran egészen különböző állásokban is ugyanazokat a terveket ismerjük fel, míg két látszólag nagyon hasonló állás egészen eltérő stratégiai megközelítést igényelhet.</p>
+<p>Mi lenne, ha két állás hasonlóságát részben az alapján próbálnánk megragadni, hogy milyen jellegű állásokba juthatunk el belőlük?</p>
+<p>És itt jön a képbe a modális logika!</p>
+<h2>Világok és elérhetőség</h2>
+<p>Egy szorzat értéke akkor és csak akkor nulla, ha valamelyik tényezője nulla. Igaz-e ez az állítás? Ha egy középiskolában ülünk, és a valós számok között kutakodunk, akkor ez az állítás igaz (mivel a valós számok testet alkotnak, ezért biztosan igaz rájuk a nullosztómentesség). De mi van akkor, ha a modulo 6 maradékosztályok gyűrűjében állítjuk ezt? Akkor bizony nem lesz igaz. Ellenpélda:</p>
+<p class="formula">[2]<sub>6</sub> · [3]<sub>6</sub> = [0]<sub>6</sub>.</p>
+<p>Hiszen 2 és 3 sem ad nullát maradékul hattal osztva, a szorzatuk viszont igen. Tehát egy állítás igazságértéke függ(het) attól, hogy melyik „világban” értékeljük ki. A modális logikában ennél továbbmegyünk: a világok közötti kapcsolatokat is figyelembe vesszük.</p>
+<p>Képzeljünk el most egy házat! Tekintsük a szobákat világoknak, és mondjuk azt, hogy egy világ akkor érhető el egy másikból, ha egy ajtón át közvetlenül át tudunk menni az egyik szobából a másikba. Legyen <i>p</i> az az állítás, hogy „a szobában van ablak”.</p>
+<figure><div class="modal-figures"><div><div class="figure-label">A ház alaprajza</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 234" role="img" aria-labelledby="roomtitle"><title id="roomtitle">Négy szoba: az előszoba a konyhával és a kamrával, a kamra a nappalival szomszédos. A konyha és a nappali ablakos.</title><rect x="15" y="15" width="310" height="200" fill="#f5ebd9"/><rect x="170" y="15" width="155" height="200" fill="#e2edf0"/><g stroke="#57483b" stroke-width="2.5" fill="none"><rect x="15" y="15" width="310" height="200"/><path d="M170 15 V48 M170 82 V148 M170 182 V215 M15 115 H62 M96 115 H325"/></g><g stroke="#8a7156" stroke-width="1.3" fill="none"><path d="M170 48 H136 A34 34 0 0 0 170 82 M170 148 H136 A34 34 0 0 0 170 182 M62 115 V81 A34 34 0 0 1 96 115"/></g><g stroke="#50869b" stroke-width="7"><path d="M215 15 H280 M215 215 H280"/></g><g stroke="#d7f0f7" stroke-width="2"><path d="M215 15 H280 M215 215 H280"/></g><g text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#27241f"><text x="89" y="45">Előszoba</text><text x="89" y="63" font-family="Georgia,serif" font-style="italic">¬p</text><text x="250" y="45">Konyha</text><text x="250" y="63" font-family="Georgia,serif" font-style="italic">p</text><text x="89" y="157">Kamra</text><text x="89" y="175" font-family="Georgia,serif" font-style="italic">¬p</text><text x="250" y="157">Nappali</text><text x="250" y="175" font-family="Georgia,serif" font-style="italic">p</text></g></svg></div><div><div class="figure-label">Az elérhetőségi gráf</div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 234" role="img" aria-labelledby="graphtitle"><title id="graphtitle">Elérhetőségi gráf: előszoba és konyha, előszoba és kamra, kamra és nappali között kétirányú nyilak.</title><defs><marker id="garr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="#7c1f2d"/></marker></defs><g stroke="#7c1f2d" stroke-width="1.5" fill="none" marker-start="url(#garr)" marker-end="url(#garr)"><path d="M127 57 H213"/><path d="M75 87 V147"/><path d="M127 177 H213"/></g><g stroke="#9c8b73" fill="#f5ebd9"><rect x="25" y="29" width="100" height="56" rx="8"/><rect x="25" y="149" width="100" height="56" rx="8"/></g><g stroke="#50869b" fill="#e2edf0"><rect x="215" y="29" width="100" height="56" rx="8"/><rect x="215" y="149" width="100" height="56" rx="8"/></g><g text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#27241f"><text x="75" y="52">Előszoba</text><text x="75" y="71" font-family="Georgia,serif" font-style="italic">¬p</text><text x="265" y="52">Konyha</text><text x="265" y="71" font-family="Georgia,serif" font-style="italic">p</text><text x="75" y="172">Kamra</text><text x="75" y="191" font-family="Georgia,serif" font-style="italic">¬p</text><text x="265" y="172">Nappali</text><text x="265" y="191" font-family="Georgia,serif" font-style="italic">p</text></g></svg></div></div><figcaption>2. ábra. Ugyanaz a ház kétféle ábrázolásban. A kék szobákban van ablak, az ajtóknak a gráfban kétirányú nyilak felelnek meg.</figcaption></figure>
+<p>Ha az előszobában állunk, akkor <i>p</i> hamis, hiszen nincs ott ablak. De lehetséges olyan szobába átmenni, amelyben van: például a konyhába. Viszont nem szükségszerű, hogy ablakos szobába jussunk, hiszen a kamrába is átmehetünk.</p>
+<table class="modal-table"><thead><tr><th>Jelölés</th><th>Jelentés</th><th>Az előszobában</th></tr></thead><tbody><tr><td><i>p</i></td><td>A szobában van ablak.</td><td>Hamis</td></tr><tr><td>◇<i>p</i></td><td>Van közvetlenül elérhető szoba, amelyben van ablak.</td><td>Igaz</td></tr><tr><td>□<i>p</i></td><td>Minden közvetlenül elérhető szobában van ablak.</td><td>Hamis</td></tr></tbody></table>
+<p>Vegyük észre, hogy a konyhában állva az az állítás igaz, hogy minden közvetlenül elérhető szobában nincs ablak (□¬<i>p</i>), pedig magában a konyhában van. Az igazságérték itt már nemcsak az aktuális világ tulajdonságaitól függ, hanem az elérhető világokétól is.</p>
+<p>A világok, a közöttük fennálló elérhetőségi reláció és az elemi állítások világonkénti igazságát megadó értékelés együtt egy Kripke-modellt alkotnak. A formális matematikai bevezetést egy későbbi írásra hagyom.</p>
+<h2>Vissza a sakktáblához</h2>
+<p>Tekintsünk két olyan állást, amelyben világos lép, és d4-en izolált gyalogja van. Az egyikben lehetséges a d4-en álló gyalog előretolása d5-re, a másikban nem. Ha a világok konkrét sakkállások, az ajtóknak pedig a szabályos lépések felelnek meg, akkor a két állás egy statikus tulajdonsága azonos, de már egy egyszerű lehetőségi állítás igazságértéke is eltérhet bennük.</p>
+<p>És ha nem az egyes lépések, hanem a hosszabb távú stratégiai lehetőségek érdekelnek minket? Egy izolált gyalog az egyik állásban egy támadás kiindulópontja lehet, egy másikban viszont egy rosszabb végjáték tartós gyengesége. Vajon érdemes-e pusztán a gyalogszerkezet alapján egy családba sorolnunk őket?</p>
+<p>Mi lenne, ha világaink állások családjai lennének? Mi alapján lehet két állást egy családba sorolni? Mit jelent, hogy egy álláscsalád elérhető egy másikból? Hiszen az sem mindegy, hogy egy állás elérhető-e az ellenfél együttműködésével, vagy ki is tudjuk kényszeríteni. És a legizgalmasabb: mi lenne, ha mindezt nem mi próbálnánk előre definiálni, hanem neurális háló(k) segítségével igyekeznénk felfedezni?</p>
+<p>Melyik kérdésre kaphatunk egyáltalán megnyugtató választ? Hol vannak a nagy buktatók?</p>
+<p>Ha sikerülne ilyen álláscsaládokat és a közöttük fennálló dinamikai összefüggéseket felfedeznünk, talán nemcsak a neurális hálók működéséről tudnánk meg valamit, hanem magáról a sakkjátékról is. Hogy ez egyáltalán megvalósítható-e, arra próbálok majd választ találni ebben a cikksorozatban.</p>
+<p class="next-piece">A legközelebbi írásban jövök a modális logika kicsit formálisabb bevezetésével, maradjatok velem!</p>
+<section class="sources" aria-label="Hivatkozás"><h2>Hivatkozás</h2><p>Schut, L. és mtsai. (2025). <i>Bridging the human–AI knowledge gap through concept discovery and transfer in AlphaZero.</i> PNAS, 122(13), e2406675122. <a href="https://doi.org/10.1073/pnas.2406675122">doi:10.1073/pnas.2406675122</a>.</p></section></article></main><footer class="site-footer wrap"><span>Kormos Ádám</span><span>Matematika / gépi tanulás / sakk</span></footer><script>const b=document.querySelector('.menu-toggle'),m=document.querySelector('.mobile-nav'); b.addEventListener('click',()=>{const v=m.classList.toggle('open');b.setAttribute('aria-expanded',String(v));});</script></body></html>
